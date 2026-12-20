@@ -1,0 +1,23 @@
+name: Build MUCHAD APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Create Android project
+        run: |
+          cp lib/main.dart ~/main.dart.bak
+          cp pubspec.yaml ~/pubspec.bak
+          flutter create --platforms=android --project-name muchad_app --org com.bymuchad .
+          cp ~/main.dart.bak lib/main.dart
+          cp ~/pubspec.bak pubspec.yaml
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MUCHAD-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
